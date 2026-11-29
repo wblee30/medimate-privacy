@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>약도장 - 복약 알림, 영양제 알림</title>
+<meta name="description" content="약봉투를 찍으면 약이 바로 등록돼요. 먹는 시간 알림과 복약 기록을 가족과 나눌 수 있는 복약 관리 앱">
+<meta property="og:type" content="website">
+<meta property="og:title" content="약도장 - 복약 알림, 영양제 알림">
+<meta property="og:description" content="약봉투를 찍으면 약이 바로 등록돼요. 먹는 시간 알림과 복약 기록을 가족과 나눌 수 있어요.">
+<meta property="og:image" content="https://wblee30.github.io/medimate-privacy/app/og.png">
+<meta property="og:url" content="https://wblee30.github.io/medimate-privacy/app/">
+<!--
+  앱의 "가족에게 복용 현황 보내기" 글 끝에 붙는 짧은 링크.
+  Play 스토어로 바로 넘기면서, 설치 리퍼러(utm_source=yakdojang, utm_medium=care_share)를
+  그대로 실어 Firebase가 first_open의 유입 경로로 기록하게 한다.
+  ?m=<medium> 으로 다른 유입(블로그 등)도 구분할 수 있다.
+-->
+<style>
+  body {
+    font-family: "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    background: #f4f5fa; color: #333a45; margin: 0;
+    display: flex; min-height: 100vh; align-items: center; justify-content: center;
+    text-align: center; padding: 24px; box-sizing: border-box;
+  }
+  @media (prefers-color-scheme: dark) { body { background: #1a1c2e; color: #e5e7ef; } }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  p { margin: 0 0 24px; color: #6b7280; line-height: 1.5; }
+  a.btn {
+    display: inline-block; background: #3F51B5; color: #fff; text-decoration: none;
+    padding: 14px 28px; border-radius: 12px; font-size: 17px; font-weight: 600;
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>약도장</h1>
+  <p>Play 스토어로 이동하고 있어요.<br>이동하지 않으면 아래 버튼을 눌러 주세요.</p>
+  <a class="btn" id="go" href="https://play.google.com/store/apps/details?id=com.wblee.myhealthcare&amp;referrer=utm_source%3Dyakdojang%26utm_medium%3Dcare_share">Play 스토어에서 받기</a>
+</main>
+<script>
+(function () {
+  var pkg = 'com.wblee.myhealthcare';
+  var m = new URLSearchParams(location.search).get('m') || 'care_share';
+  if (!/^[a-z0-9_]{1,32}$/.test(m)) m = 'care_share';
+  var referrer = encodeURIComponent('utm_source=yakdojang&utm_medium=' + m);
+  var web = 'https://play.google.com/store/apps/details?id=' + pkg + '&referrer=' + referrer;
+  document.getElementById('go').href = web;
+
+  if (/Android/i.test(navigator.userAgent)) {
+    // 카카오톡 같은 앱 안 브라우저에서도 Play 스토어 앱이 바로 열리게 intent로 넘긴다.
+    // 안 열리면(지원하지 않는 브라우저) 웹 주소로 넘어간다.
+    location.href = 'intent://details?id=' + pkg + '&referrer=' + referrer +
+      '#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=' +
+      encodeURIComponent(web) + ';end';
+    setTimeout(function () { if (!document.hidden) location.replace(web); }, 1500);
+  } else {
+    location.replace(web);
+  }
+})();
+</script>
+</body>
+</html>
